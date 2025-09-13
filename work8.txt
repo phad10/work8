@@ -1,0 +1,59 @@
+import tkinter as tk
+from tkinter import filedialog, messagebox
+import qrcode
+from PIL import Image, ImageTk
+
+
+def generate_qr():
+    data = entry.get()  
+    if data.strip() == "":
+        messagebox.showwarning("แจ้งเตือน", "กรุณากรอกข้อมูลก่อน")
+        return
+    
+
+    qr = qrcode.QRCode(version=1, box_size=10, border=2)
+    qr.add_data(data)
+    qr.make(fit=True)
+    img = qr.make_image(fill_color="black", back_color="white")
+    
+
+    img = img.resize((200, 200))  
+    qr_img = ImageTk.PhotoImage(img)
+    qr_label.config(image=qr_img)
+    qr_label.image = qr_img
+
+
+def save_qr():
+    data = entry.get()
+    if data.strip() == "":
+        messagebox.showwarning("แจ้งเตือน", "กรุณากรอกข้อมูลก่อน")
+        return
+
+    qr = qrcode.make(data)
+    file_path = filedialog.asksaveasfilename(defaultextension=".png",
+                                             filetypes=[("PNG Files", "*.png")])
+    if file_path:
+        qr.save(file_path)
+        messagebox.showinfo("สำเร็จ", "บันทึก QR Code เรียบร้อยแล้ว")
+
+
+root = tk.Tk()
+root.title("QR Code Generator")
+root.geometry("400x400")
+
+label = tk.Label(root, text="กรอกข้อความหรือ URL:", font=("TH Sarabun New", 14))
+label.pack(pady=10)
+
+entry = tk.Entry(root, width=40, font=("TH Sarabun New", 14))
+entry.pack(pady=5)
+
+btn_generate = tk.Button(root, text="สร้าง QR Code", command=generate_qr)
+btn_generate.pack(pady=10)
+
+btn_save = tk.Button(root, text="บันทึก QR Code", command=save_qr)
+btn_save.pack(pady=5)
+
+qr_label = tk.Label(root)
+qr_label.pack(pady=20)
+
+root.mainloop()
